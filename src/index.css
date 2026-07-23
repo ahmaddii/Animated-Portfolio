@@ -1,0 +1,169 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #0a0a0a;
+  --panel: #121212;
+  --panel-2: #161616;
+  --border: #262626;
+  --text: #f2f2f0;
+  --muted: #949B9F;
+  --accent: #D5E330;
+  --accent-dim: rgba(213, 227, 48, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system;
+}
+
+::selection {
+  background: var(--accent);
+  color: #0a0a0a;
+}
+
+::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+::-webkit-scrollbar-track {
+  background: var(--panel-2);
+}
+::-webkit-scrollbar-thumb {
+  background-color: #949B9F;
+  border-radius: 10px;
+  border: 3px solid var(--panel-2);
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: #B0B5B9;
+}
+
+.nav-item {
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.card-hover {
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+.card-hover:hover {
+  border-color: #3a3a3a;
+  transform: translateY(-3px);
+}
+
+.link-arrow {
+  transition: transform 0.2s ease;
+}
+a:hover .link-arrow,
+button:hover .link-arrow {
+  transform: translate(2px, -2px);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  height: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+@keyframes stack-card-loop {
+  0%,
+  100% {
+    z-index: var(--base-z);
+    opacity: 0.58;
+    filter: blur(0);
+    transform: var(--rest-transform);
+  }
+  3% {
+    z-index: var(--active-z);
+    opacity: 0;
+    filter: blur(8px);
+    transform: var(--lift-transform);
+  }
+  10% {
+    z-index: var(--active-z);
+    opacity: 1;
+    filter: blur(0);
+    transform: var(--lift-transform);
+  }
+  25% {
+    z-index: var(--active-z);
+    opacity: 0.86;
+    filter: blur(0);
+    transform: var(--rest-transform);
+  }
+  32% {
+    z-index: var(--base-z);
+    opacity: 0.72;
+    transform: var(--rest-transform);
+  }
+}
+
+/* Skills marquee */
+@keyframes marquee-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-left 45s linear infinite;
+}
+.marquee-row:hover .marquee-track {
+  animation-play-state: paused;
+}
+.marquee-fade {
+  position: relative;
+}
+.marquee-fade::before,
+.marquee-fade::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 64px;
+  z-index: 2;
+  pointer-events: none;
+}
+.marquee-fade::before {
+  left: 0;
+  background: linear-gradient(to right, var(--bg), transparent);
+}
+.marquee-fade::after {
+  right: 0;
+  background: linear-gradient(to left, var(--bg), transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+  .marquee-track {
+    animation: none;
+  }
+}
