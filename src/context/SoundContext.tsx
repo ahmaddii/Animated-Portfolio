@@ -63,7 +63,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
 
       const audio = ambientAudioRef.current;
 
-      audio.play().catch((err) => {
+      audio.play().catch(() => {
         // Autoplay blocked by browser policy. Play on first user interaction.
         const playOnInteraction = () => {
           if (ambientAudioRef.current && soundEnabled) {
