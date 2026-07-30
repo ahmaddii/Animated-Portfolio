@@ -1,8 +1,8 @@
-import { VolumeX } from 'lucide-react';
+import { VolumeX, Volume2 } from 'lucide-react';
 import { useSound } from '@/context/SoundContext';
 
 export default function SoundToggle() {
-  const { soundEnabled, toggleSound } = useSound();
+  const { soundEnabled, isPlaying, toggleSound } = useSound();
 
   return (
     <div className="hidden md:flex fixed bottom-6 right-6 z-[100] flex-col items-center pointer-events-none">
@@ -30,13 +30,15 @@ export default function SoundToggle() {
         aria-label={soundEnabled ? "Disable sound" : "Enable sound"}
         title={soundEnabled ? "Sound On" : "Sound Off"}
       >
-        {soundEnabled ? (
+        {isPlaying ? (
           <div className="flex items-end justify-center gap-[2px] h-3.5 w-4 opacity-90 group-hover:opacity-100 transition-opacity">
             <div className="w-[3px] bg-current rounded-full h-full animate-eq" style={{ animationDelay: '0ms', animationDuration: '0.9s' }} />
             <div className="w-[3px] bg-current rounded-full h-full animate-eq" style={{ animationDelay: '200ms', animationDuration: '1.2s' }} />
             <div className="w-[3px] bg-current rounded-full h-full animate-eq" style={{ animationDelay: '400ms', animationDuration: '0.8s' }} />
             <div className="w-[3px] bg-current rounded-full h-full animate-eq" style={{ animationDelay: '100ms', animationDuration: '1.1s' }} />
           </div>
+        ) : soundEnabled ? (
+          <Volume2 size={16} />
         ) : (
           <VolumeX size={16} />
         )}

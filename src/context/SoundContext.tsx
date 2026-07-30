@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 
 interface SoundContextType {
   soundEnabled: boolean;
+  isPlaying: boolean;
   toggleSound: () => void;
   playHover: () => void;
   playClick: () => void;
@@ -23,6 +24,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     const saved = localStorage.getItem('portfolio_sound_enabled');
     return saved !== null ? JSON.parse(saved) : true;
   });
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const audioContextRef = useRef<AudioContext | null>(null);
   const ambientAudioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -57,6 +59,9 @@ export function SoundProvider({ children }: { children: ReactNode }) {
             audio.currentTime = 0;
           }
         });
+
+        audio.addEventListener('play', () => setIsPlaying(true));
+        audio.addEventListener('pause', () => setIsPlaying(false));
 
         ambientAudioRef.current = audio;
       }
@@ -154,7 +159,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <SoundContext.Provider value={{ soundEnabled, toggleSound, playHover, playClick, playMajorInteraction }}>
+    <SoundContext.Provider value={{ soundEnabled, isPlaying, toggleSound, playHover, playClick, playMajorInteraction }}>
       {children}
     </SoundContext.Provider>
   );
