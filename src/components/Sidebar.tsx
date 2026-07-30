@@ -1,5 +1,6 @@
 import { Command } from 'lucide-react';
 import { NAV } from '@/data/profile';
+import { useSound } from '@/context/SoundContext';
 
 interface SidebarProps {
   active: string;
@@ -7,6 +8,8 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ active, onNavigate }: SidebarProps) {
+  const { playClick } = useSound();
+
   return (
     <aside
       className="hidden md:flex flex-col w-[220px] shrink-0 h-screen sticky top-0 px-6 py-8"
@@ -33,7 +36,10 @@ export default function Sidebar({ active, onNavigate }: SidebarProps) {
         {NAV.map((item) => (
           <button
             key={item.id}
-            onClick={() => onNavigate(item.id)}
+            onClick={() => {
+              playClick();
+              onNavigate(item.id);
+            }}
             className="nav-item flex items-center gap-3 px-3 py-2.5 rounded-md text-left"
             style={{
               background: active === item.id ? 'var(--panel)' : 'transparent',

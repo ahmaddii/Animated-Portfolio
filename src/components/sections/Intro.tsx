@@ -2,6 +2,8 @@ import { ArrowUpRight } from 'lucide-react';
 import Reveal from '@/components/Reveal';
 import ProximityTextWeight from '@/components/ProximityTextWeight';
 import { STATS, BADGES, PERSONAL_INFO } from '@/data/profile';
+import NameMorph from '@/components/NameMorph';
+import { useSound } from '@/context/SoundContext';
 import type { RefCallback } from 'react';
 
 interface IntroProps {
@@ -10,20 +12,28 @@ interface IntroProps {
 }
 
 export default function Intro({ sectionRef, onNavigate }: IntroProps) {
+  const { playClick } = useSound();
+
   return (
     <section id="intro" data-id="intro" ref={sectionRef} className="px-6 sm:px-10 pt-4 sm:pt-12 pb-16">
-      <Reveal>
-        <div
-          className="flex items-center gap-2 mb-6 flex-wrap text-[11px] tracking-[0.15em] font-medium"
-          style={{ color: 'var(--muted)' }}
-        >
-          <span style={{ color: 'var(--accent)' }}>01</span>
-          <span>|</span>
-          <span>SOFTWARE ENGINEER</span>
-          <span>/</span>
-          <span>ISLAMABAD, PAKISTAN</span>
-        </div>
-      </Reveal>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between w-full mb-6 gap-4 relative z-50">
+        <Reveal>
+          <div
+            className="flex items-center gap-2 flex-wrap text-[11px] tracking-[0.15em] font-medium"
+            style={{ color: 'var(--muted)' }}
+          >
+            <span style={{ color: 'var(--accent)' }}>01</span>
+            <span>|</span>
+            <span>SOFTWARE ENGINEER</span>
+            <span>/</span>
+            <span>ISLAMABAD, PAKISTAN</span>
+          </div>
+        </Reveal>
+
+        <Reveal delay={40} className="relative z-50">
+          <NameMorph />
+        </Reveal>
+      </div>
 
       <Reveal delay={80}>
         <h1
@@ -96,6 +106,7 @@ export default function Intro({ sectionRef, onNavigate }: IntroProps) {
               href="#projects"
               onClick={(e) => {
                 e.preventDefault();
+                playClick();
                 onNavigate('projects');
               }}
               className="group inline-flex items-center gap-1.5 px-4 py-2.5 rounded-md text-[13px] font-semibold"
@@ -107,6 +118,7 @@ export default function Intro({ sectionRef, onNavigate }: IntroProps) {
               href="#contact"
               onClick={(e) => {
                 e.preventDefault();
+                playClick();
                 onNavigate('contact');
               }}
               className="text-[13px] font-medium"

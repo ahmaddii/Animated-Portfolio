@@ -22,6 +22,7 @@ import Stack from '@/components/sections/Stack';
 import Contact from '@/components/sections/Contact';
 import LocalTime from '@/components/LocalTime';
 import CommandPalette from '@/components/CommandPalette';
+import SoundToggle from '@/components/SoundToggle';
 
 import ProjectDetail from '@/components/project-detail/ProjectDetail';
 
@@ -156,6 +157,7 @@ export default function App() {
     <div ref={appRef} className="min-h-screen w-full">
       <CursorGlow />
       <ScrollProgress progress={scrollProgress} />
+      <SoundToggle />
 
       {selectedProject ? (
         <ProjectDetail project={selectedProject} onBack={closeCaseStudy} onContact={goToContactFromDetail} />
