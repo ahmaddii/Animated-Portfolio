@@ -10,6 +10,8 @@ interface SoundContextType {
 }
 
 const SoundContext = createContext<SoundContextType | null>(null);
+const AMBIENT_TRACK_VOLUME = 0.08;
+const AMBIENT_TRACK_LOOP_AT_SECONDS = 80;
 
 export function useSound() {
   const context = useContext(SoundContext);
@@ -27,90 +29,110 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const audioContextRef = useRef<AudioContext | null>(null);
   const ambientAudioRef = useRef<HTMLAudioElement | null>(null);
+  const soundEnabledRef = useRef(soundEnabled);
 
-  // Initialize state from localStorage
   useEffect(() => {
-    const saved = localStorage.getItem('portfolio_sound_enabled');
-    if (saved !== null) {
-      setSoundEnabled(JSON.parse(saved));
+    soundEnabledRef.current = soundEnabled;
+    localStorage.setItem('portfolio_sound_enabled', String(soundEnabled));
+  }, [soundEnabled]);
+
+  useEffect(() => {
+    if (!ambientAudioRef.current) {
+      const audio = new Audio('/assets/background.mp3');
+      audio.loop = true;
+      audio.preload = 'auto';
+      audio.volume = AMBIENT_TRACK_VOLUME;
+
+      audio.addEventListener('timeupdate', () => {
+        if (audio.currentTime >= AMBIENT_TRACK_LOOP_AT_SECONDS) {
+          audio.currentTime = 0;
+        }
+      });
+
+      audio.addEventListener('play', () => setIsPlaying(true));
+      audio.addEventListener('pause', () => setIsPlaying(false));
+      audio.addEventListener('ended', () => setIsPlaying(false));
+
+      ambientAudioRef.current = audio;
     }
+
+    return () => {
+      if (ambientAudioRef.current) {
+        ambientAudioRef.current.pause();
+        ambientAudioRef.current.src = '';
+        ambientAudioRef.current.load();
+        ambientAudioRef.current = null;
+      }
+      audioContextRef.current?.close().catch(() => { });
+      audioContextRef.current = null;
+    };
   }, []);
 
-  // Handle ambient track playback and audio context lifecycle
   useEffect(() => {
-    if (soundEnabled) {
+    const audio = ambientAudioRef.current;
+    if (!audio) return;
+
+    const playAmbient = () => {
+      if (!soundEnabledRef.current || !ambientAudioRef.current) return;
+
       if (!audioContextRef.current) {
         audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
       }
 
       if (audioContextRef.current.state === 'suspended') {
-        audioContextRef.current.resume();
+        audioContextRef.current.resume().catch(() => { });
       }
 
-      if (!ambientAudioRef.current) {
-        // User's custom background music from public/assets
-        const audio = new Audio('/assets/background.mp3');
-        audio.loop = true;
-        audio.volume = 0.001; // Extremely subtle background volume so it doesn't overpower at 100% system volume
+      ambientAudioRef.current.play().catch(() => { });
+    };
 
-        // Loop specifically at 1 minute and 20 seconds (80 seconds)
-        audio.addEventListener('timeupdate', () => {
-          if (audio.currentTime >= 80) {
-            audio.currentTime = 0;
-          }
-        });
+    const removeInteractionListeners = () => {
+      document.removeEventListener('pointerdown', playAmbient);
+      document.removeEventListener('keydown', playAmbient);
+      document.removeEventListener('touchstart', playAmbient);
+    };
 
-        audio.addEventListener('play', () => setIsPlaying(true));
-        audio.addEventListener('pause', () => setIsPlaying(false));
-
-        ambientAudioRef.current = audio;
+    if (soundEnabled) {
+      playAmbient();
+      if (audio.paused) {
+        // Browsers block audible autoplay until the visitor interacts with the page.
+        document.addEventListener('pointerdown', playAmbient, { once: true });
+        document.addEventListener('keydown', playAmbient, { once: true });
+        document.addEventListener('touchstart', playAmbient, { once: true });
       }
-
-      const audio = ambientAudioRef.current;
-
-      audio.play().catch(() => {
-        // Autoplay blocked by browser policy. Play on first user interaction.
-        const playOnInteraction = () => {
-          if (ambientAudioRef.current && soundEnabled) {
-            ambientAudioRef.current.play().catch(() => { });
-          }
-          document.removeEventListener('click', playOnInteraction);
-          document.removeEventListener('keydown', playOnInteraction);
-          document.removeEventListener('touchstart', playOnInteraction);
-        };
-        document.addEventListener('click', playOnInteraction);
-        document.addEventListener('keydown', playOnInteraction);
-        document.addEventListener('touchstart', playOnInteraction);
-      });
-
-      localStorage.setItem('portfolio_sound_enabled', 'true');
     } else {
-      if (ambientAudioRef.current) {
-        ambientAudioRef.current.pause();
+      audio.pause();
+      setIsPlaying(false);
+      if (audioContextRef.current?.state === 'running') {
+        audioContextRef.current.suspend().catch(() => { });
       }
-      if (audioContextRef.current && audioContextRef.current.state === 'running') {
-        audioContextRef.current.suspend();
-      }
-      localStorage.setItem('portfolio_sound_enabled', 'false');
     }
+
+    return removeInteractionListeners;
   }, [soundEnabled]);
 
   const toggleSound = () => setSoundEnabled((prev) => !prev);
 
-  // Helper to play a synthesized tone
-  const playTone = (freq: number, type: OscillatorType, duration: number, vol: number) => {
-    if (!soundEnabled || !audioContextRef.current) return;
+  const ensureAudioContext = () => {
+    if (!audioContextRef.current) {
+      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+    }
 
     const ctx = audioContextRef.current;
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => { });
+    return ctx;
+  };
 
+  const playTone = (freq: number, type: OscillatorType, duration: number, vol: number) => {
+    if (!soundEnabled) return;
+
+    const ctx = ensureAudioContext();
     const osc = ctx.createOscillator();
     const gainNode = ctx.createGain();
 
     osc.type = type;
     osc.frequency.setValueAtTime(freq, ctx.currentTime);
 
-    // Envelope
     gainNode.gain.setValueAtTime(0, ctx.currentTime);
     gainNode.gain.linearRampToValueAtTime(vol, ctx.currentTime + 0.02);
     gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
@@ -123,23 +145,20 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   };
 
   const playHover = () => {
-    // Left empty since hover sounds were removed, but keeping function to avoid breaking imports
+    // Hover sounds intentionally disabled.
   };
 
   const playClick = () => {
-    if (!soundEnabled || !audioContextRef.current) return;
-    const ctx = audioContextRef.current;
-    if (ctx.state === 'suspended') ctx.resume();
+    if (!soundEnabled) return;
 
+    const ctx = ensureAudioContext();
     const osc = ctx.createOscillator();
     const gainNode = ctx.createGain();
 
-    // Sine wave with a rapid pitch drop creates a soft, premium "thump" or "tick"
     osc.type = 'sine';
     osc.frequency.setValueAtTime(800, ctx.currentTime);
     osc.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + 0.05);
 
-    // Extremely fast envelope for a snappy click
     gainNode.gain.setValueAtTime(0, ctx.currentTime);
     gainNode.gain.linearRampToValueAtTime(0.15, ctx.currentTime + 0.005);
     gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
@@ -152,10 +171,9 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   };
 
   const playMajorInteraction = () => {
-    // A soft harmonic swell for opening case studies
     playTone(300, 'triangle', 0.8, 0.04);
-    setTimeout(() => playTone(450, 'triangle', 0.7, 0.03), 100);
-    setTimeout(() => playTone(600, 'triangle', 0.6, 0.02), 200);
+    window.setTimeout(() => playTone(450, 'triangle', 0.7, 0.03), 100);
+    window.setTimeout(() => playTone(600, 'triangle', 0.6, 0.02), 200);
   };
 
   return (

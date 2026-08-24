@@ -14,7 +14,7 @@ export default function LocalTime() {
         second: '2-digit',
         hour12: true,
       });
-      setTime(`${formatter.format(now)} PKT`);
+      setTime(formatter.format(now));
     };
 
     updateTime();
@@ -27,7 +27,7 @@ export default function LocalTime() {
 
   return (
     <span className="flex items-center gap-1.5 font-mono">
-      <Clock size={12} /> {time}
+      <Clock size={12} /> Pakistan Time · {time} PKT
     </span>
   );
 }

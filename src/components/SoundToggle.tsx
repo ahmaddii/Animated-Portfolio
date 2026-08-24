@@ -12,7 +12,7 @@ export default function SoundToggle() {
         <div className="flex flex-col items-center mb-1 animate-in fade-in slide-in-from-bottom-2 duration-500 pointer-events-auto">
           {/* Main Bubble */}
           <div className="px-3 py-1.5 rounded-3xl bg-[#121212] border border-[var(--border)] text-[10px] font-bold text-white shadow-xl relative z-10 whitespace-nowrap">
-            Trying to off the music
+            Music on
           </div>
           {/* Thought trail dots pointing down towards the speaker */}
           <div className="w-1.5 h-1.5 rounded-full bg-[#121212] border border-[var(--border)] mt-1 ml-3 shadow-xl"></div>

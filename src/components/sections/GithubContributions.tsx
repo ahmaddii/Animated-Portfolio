@@ -3,9 +3,11 @@ import { GitHubCalendar } from 'react-github-calendar';
 import Reveal from '@/components/Reveal';
 import ProximityTextWeight from '@/components/ProximityTextWeight';
 import { ChevronDown } from 'lucide-react';
+import Lottie from 'lottie-react';
+import fireAnimationData from '@/assets/fire/Fire_animation.json';
 
 export default function GithubContributions({ sectionRef }: { sectionRef?: (el: HTMLElement | null) => void }) {
-  const [selectedYear, setSelectedYear] = useState<number | 'last'>(2025);
+  const [selectedYear, setSelectedYear] = useState<number | 'last'>(2026);
   
   const years = [2026, 2025, 2024];
 
@@ -18,9 +20,12 @@ export default function GithubContributions({ sectionRef }: { sectionRef?: (el: 
     <section ref={sectionRef} data-id="github" className="px-6 sm:px-10 pt-16 pb-12 sm:pt-20 sm:pb-16 border-t border-[var(--border)]">
       <div className="mx-auto max-w-[1180px]">
         <Reveal>
-          <h2 className="font-extrabold mb-8" style={{ fontSize: 'clamp(1.9rem, 4.5vw, 2.8rem)', letterSpacing: '-0.02em' }}>
-            <ProximityTextWeight text="GitHub Activity" />
-          </h2>
+          <div className="mb-8 flex items-center gap-3">
+            <h2 className="font-extrabold" style={{ fontSize: 'clamp(1.9rem, 4.5vw, 2.8rem)', letterSpacing: '-0.02em' }}>
+              <ProximityTextWeight text="GitHub Activity" />
+            </h2>
+            <Lottie animationData={fireAnimationData} loop={true} className="h-9 w-9 sm:h-11 sm:w-11 shrink-0" />
+          </div>
         </Reveal>
 
         <Reveal delay={100}>

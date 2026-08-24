@@ -8,6 +8,7 @@ import Lottie from 'lottie-react';
 import fireAnimationData from '@/assets/fire/Fire_animation.json';
 
 const ICONS = [BrainCircuit, Database, Terminal, Wrench];
+const CURRENT_STREAK_DAYS = 46;
 
 export default function AiMlSkills({ sectionRef }: { sectionRef: RefCallback<HTMLElement> }) {
   return (
@@ -78,7 +79,7 @@ export default function AiMlSkills({ sectionRef }: { sectionRef: RefCallback<HTM
                 className="px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider"
                 style={{ background: 'var(--accent)', color: '#0a0a0a' }}
               >
-                DAY 29
+                DAY {CURRENT_STREAK_DAYS}
               </span>
             </div>
             <p className="text-[14px] leading-relaxed max-w-xl mb-6" style={{ color: 'var(--muted)' }}>
@@ -100,11 +101,11 @@ export default function AiMlSkills({ sectionRef }: { sectionRef: RefCallback<HTM
             <div className="flex items-center gap-1.5 mb-3">
               <Lottie animationData={fireAnimationData} loop={true} className="w-5 h-5 -mt-0.5" />
               <span className="text-[11px] font-semibold tracking-wider text-white">CURRENT STREAK</span>
-              <span className="text-[11px] font-medium ml-0.5" style={{ color: 'var(--muted)' }}>29 / 100</span>
+              <span className="text-[11px] font-medium ml-0.5" style={{ color: 'var(--muted)' }}>{CURRENT_STREAK_DAYS} / 100</span>
             </div>
             <div className="grid grid-cols-[repeat(20,minmax(0,1fr))] gap-1 sm:gap-1.5">
               {Array.from({ length: 100 }).map((_, i) => {
-                const isCompleted = i < 29;
+                const isCompleted = i < CURRENT_STREAK_DAYS;
                 // Exact GitHub green shades
                 const githubGreens = ['#0e4429', '#006d32', '#26a641', '#39d353'];
                 const color = isCompleted ? githubGreens[(i * 7 + 3) % 4] : '#161b22';

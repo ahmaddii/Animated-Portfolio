@@ -22,6 +22,12 @@ const ACHIEVEMENTS = [
     width: 504,
     height: 628,
   },
+  {
+    title: 'LinkedIn achievement post',
+    src: 'https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7495807695808221184?collapsed=1',
+    width: 504,
+    height: 628,
+  },
 ];
 
 export default function Expertise({ sectionRef }: { sectionRef: RefCallback<HTMLElement> }) {
@@ -48,7 +54,7 @@ export default function Expertise({ sectionRef }: { sectionRef: RefCallback<HTML
       </Reveal>
 
       <Reveal delay={150}>
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
           {ACHIEVEMENTS.map((achievement) => (
             <div
               key={achievement.src}
